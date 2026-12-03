@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react"
 import type { Datos } from "../data/datosIniciales"
-import type { DetalleHabitacion, EstadoPedido, Habitacion, Producto, Reserva, TipoRol, Usuario } from "../types/types"
+import type { DetalleHabitacion, EstadoPedido, Habitacion, Producto, Reserva, TipoRol } from "../types/types"
+import type { UsuarioSesion } from "../api/token"
 
 // null = todo salió bien; un string = mensaje de error para mostrar
 export type Resultado = string | null
@@ -10,10 +11,10 @@ export type DatosDetalle = Omit<DetalleHabitacion, "idDetalleHabitacion" | "idHa
 export type ItemPedido = { idProducto: number; cantidad: number }
 
 export interface AppContextValue extends Datos {
-    usuarioActual: Usuario | null
 
     // auth
-    login: (email: string, password: string) => Resultado
+    usuarioActual: UsuarioSesion | null
+    login: (email: string, password: string) => Promise<Resultado>
     logout: () => void
     register: (username: string, email: string, password: string) => Resultado
     changePassword: (passwordActual: string, newPassword: string) => Resultado

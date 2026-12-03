@@ -10,9 +10,9 @@ function PaginaLogin() {
     const [password, setPassword] = useState("")
     const [error, setError] = useState<string | null>(null)
 
-    function handleSubmit(e: FormEvent) {
+    async function handleSubmit(e: FormEvent) {
         e.preventDefault()
-        const resultado = login(email, password)
+        const resultado = await login(email, password)
         setError(resultado)
         if (!resultado) navigate("/")
     }

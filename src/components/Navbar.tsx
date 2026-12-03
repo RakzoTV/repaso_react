@@ -30,7 +30,7 @@ function Navbar() {
             <div className="ml-auto flex items-center gap-4">
                 {usuarioActual ? (
                     <>
-                        <Link to="/cambiar-password" className={enlace} title="Cambiar contraseña">{usuarioActual.username}</Link>
+                        <Link to="/cambiar-password" className={enlace} title="Cambiar contraseña">{usuarioActual.usuario}</Link>
                         <button onClick={handleLogout} className={enlace}>Salir</button>
                     </>
                 ) : (

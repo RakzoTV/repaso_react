@@ -5,11 +5,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { datosIniciales, type Datos } from "../data/datosIniciales"
 import type { Usuario } from "../types/types"
 import { AppContext, type AppContextValue } from "./useApp"
+import { borranToken, leerToken } from "../api/token"
+import { login } from "../api/authService"
 
 const CLAVE_DATOS = "hotel-datos"
-const CLAVE_SESION = "hotel-sesion"
 const MAX_INTENTOS = 3
-const MIN_BLOQUEO = 10
 const MIN_EXPIRACION = 5
 
 interface Recuperacion {
@@ -30,7 +30,7 @@ function siguienteId<K extends string>(lista: Record<K, number>[], campo: K) {
 
 function AppProvider({ children }: { children: ReactNode }) {
     const [datos, setDatos] = useState<Datos>(() => leer(CLAVE_DATOS, datosIniciales))
-    const [idSesion, setIdSesion] = useState<number | null>(() => leer<number | null>(CLAVE_SESION, null))
+    const [usuarioActual, setUsuarioActual] = useState(() => leerToken())
     const recuperacion = useRef<Recuperacion | null>(null)
 
     useEffect(() => {
@@ -41,11 +41,9 @@ function AppProvider({ children }: { children: ReactNode }) {
         }
     }, [datos])
 
-    useEffect(() => {
+    /*useEffect(() => {
         localStorage.setItem(CLAVE_SESION, JSON.stringify(idSesion))
-    }, [idSesion])
-
-    const usuarioActual = datos.usuarios.find((u) => u.idUsuario === idSesion) ?? null
+    }, [idSesion])*/
 
     function actualizar(cambios: (d: Datos) => Partial<Datos>) {
         setDatos((d) => ({ ...d, ...cambios(d) }))
@@ -76,32 +74,20 @@ function AppProvider({ children }: { children: ReactNode }) {
         ...datos,
         usuarioActual,
 
-        login(email, password) {
-            const usuario = buscarPorEmail(email)
-            if (!usuario) return "El email no está registrado"
-
-            if (usuario.bloqueadoHasta && usuario.bloqueadoHasta > Date.now()) {
-                const minutos = Math.ceil((usuario.bloqueadoHasta - Date.now()) / 60000)
-                return `Cuenta bloqueada temporalmente. Intente nuevamente en ${minutos} minutos`
+        async login(email, password) {
+            try {
+                await login(email, password)
+                setUsuarioActual(leerToken())
+                return null
+                
+            } catch (error) {
+                return (error as Error).message
             }
-
-            if (usuario.password !== password) {
-                const intentos = usuario.intentosFallidos + 1
-                if (intentos >= MAX_INTENTOS) {
-                    actualizarUsuario(usuario.idUsuario, () => ({ intentosFallidos: 0, bloqueadoHasta: Date.now() + MIN_BLOQUEO * 60000 }))
-                    return `Superaste los ${MAX_INTENTOS} intentos. Cuenta bloqueada por ${MIN_BLOQUEO} minutos`
-                }
-                actualizarUsuario(usuario.idUsuario, () => ({ intentosFallidos: intentos }))
-                return `Contraseña incorrecta. Te quedan ${MAX_INTENTOS - intentos} intentos`
-            }
-
-            actualizarUsuario(usuario.idUsuario, () => ({ intentosFallidos: 0, bloqueadoHasta: null }))
-            setIdSesion(usuario.idUsuario)
-            return null
         },
 
         logout() {
-            setIdSesion(null)
+            borranToken()
+            setUsuarioActual(null)
         },
 
         register(username, email, password) {
@@ -120,9 +106,11 @@ function AppProvider({ children }: { children: ReactNode }) {
         },
 
         changePassword(passwordActual, newPassword) {
-            if (!usuarioActual || usuarioActual.password !== passwordActual) return "La contraseña actual es incorrecta"
+            // el cambio de contraseña sigue simulado: buscamos al usuario en los datos locales
+            const usuario = datos.usuarios.find((u) => u.idUsuario === usuarioActual?.idUsuario)
+            if (!usuario || usuario.password !== passwordActual) return "La contraseña actual es incorrecta"
             if (passwordActual === newPassword) return "La contraseña nueva no puede ser igual a la actual"
-            actualizarUsuario(usuarioActual.idUsuario, () => ({ password: newPassword, debeCambiarPassword: false }))
+            actualizarUsuario(usuario.idUsuario, () => ({ password: newPassword, debeCambiarPassword: false }))
             return null
         },
 
