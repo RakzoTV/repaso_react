@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import type { Habitacion } from "../types/types"
+import { imagenDe } from "../data/imagenes"
 
 
 interface HabitacionCardProps {
@@ -10,7 +11,7 @@ function HabitacionCard({ habitacion}: HabitacionCardProps) {
     return (
         <div className="w-80 overflow-hidden rounded-xl bg-white shadow-md transition hover:shadow-xl">
             <img
-                src={habitacion.imagenUrl}
+                src={imagenDe(habitacion)}
                 alt={habitacion.nombre}
                 className="h-48 w-full object-cover"
             />
@@ -27,13 +28,13 @@ function HabitacionCard({ habitacion}: HabitacionCardProps) {
                 <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
                     <span className="text-sm text-gray-500">Capacidad: {habitacion.capacidad}</span>
                     <span className="text-lg font-bold text-gray-900">
-                        ${habitacion.precioPorNoche}
+                        Bs. {habitacion.precioPorNoche}
                         <span className="text-sm font-normal text-gray-500"> / noche</span>
                     </span>
                 </div>
             </div>
             <Link
-                to={`/habitacion/${habitacion.id}`}
+                to={`/habitacion/${habitacion.idHabitacion}`}
                 className="block w-full bg-sky-600 py-2 text-center text-sm font-semibold text-white transition hover:bg-sky-700"
             >
                 Reservar

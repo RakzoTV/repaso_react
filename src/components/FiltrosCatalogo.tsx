@@ -10,7 +10,7 @@ interface FiltrosCatalogoProps {
 
 function FiltrosCatalogo({ onFiltrar }: FiltrosCatalogoProps) {
     const [tipo, setTipo] = useState<"todos" | "individual" | "doble" | "suite">("todos")
-    const [precioMax, setPrecioMax] = useState<number>(1000)
+    const [precioMax, setPrecioMax] = useState<number>(10000)
     const [capacidadMin, setCapacidadMin] = useState<number>(1)
     
     function handleFiltrar() {
@@ -23,11 +23,11 @@ function FiltrosCatalogo({ onFiltrar }: FiltrosCatalogoProps) {
 
     function handleBorrarFiltros() {
         setTipo("todos")
-        setPrecioMax(1000)
+        setPrecioMax(10000)
         setCapacidadMin(1)
         onFiltrar({
             tipo: "todos",
-            precioMax: 1000,
+            precioMax: 10000,
             capacidadMin: 1
         })
     }

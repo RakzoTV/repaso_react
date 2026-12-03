@@ -1,16 +1,17 @@
 import { useState } from "react";
 import CatalogoHabitaciones from "../components/CatalogoHabitaciones";
-import { habitaciones } from "../data/habitaciones";
+import { useApp } from "../context/useApp";
 import FiltrosCatalogo from "../components/FiltrosCatalogo";
 
 function PaginaCatalogo(){
+    const { habitaciones } = useApp()
     const [filtro, setFiltro] = useState<{
         tipo: "todos" | "individual" | "doble" | "suite"
         precioMax: number
         capacidadMin: number
     }>({
         tipo: "todos",
-        precioMax: 1000,
+        precioMax: 10000,
         capacidadMin: 1
     })
 

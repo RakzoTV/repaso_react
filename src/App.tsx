@@ -1,69 +1,61 @@
-import { useEffect, useState } from 'react'
 import './App.css'
-import CatalogoHabitaciones from './components/CatalogoHabitaciones'
-import { habitaciones } from './data/habitaciones'
-import type { Habitacion, Reserva } from './types/types'
-import FormularioReserva from './components/FormularioReserva'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import Navbar from './components/Navbar'
+import RutaProtegida from './components/RutaProtegida'
+import AppProvider from './context/AppProvider'
+import { useApp } from './context/useApp'
 import PaginaCatalogo from './pages/PaginaCatalogo'
 import PaginaDetalleHabitacion from './pages/PaginaDetalleHabitacion'
 import PaginaMisReservas from './pages/PaginaMisReservas'
-import Navbar from './components/Navbar'
+import PaginaPedido from './pages/PaginaPedido'
+import PaginaLogin from './pages/PaginaLogin'
+import PaginaRegistro from './pages/PaginaRegistro'
+import PaginaRecuperarPassword from './pages/PaginaRecuperarPassword'
+import PaginaCambiarPassword from './pages/PaginaCambiarPassword'
+import AdminHabitaciones from './pages/admin/AdminHabitaciones'
+import AdminProductos from './pages/admin/AdminProductos'
+import AdminPedidos from './pages/admin/AdminPedidos'
+import AdminUsuarios from './pages/admin/AdminUsuarios'
+import ReporteHabitaciones from './pages/admin/ReporteHabitaciones'
+
+// Con contraseña temporal solo se permite cambiarla (igual que el AuthGuard del backend)
+function ExigirCambioPassword({ children }: { children: ReactNode }) {
+  const { usuarioActual } = useApp()
+  const { pathname } = useLocation()
+
+  if (usuarioActual?.debeCambiarPassword && pathname !== '/cambiar-password') {
+    return <Navigate to="/cambiar-password" replace />
+  }
+  return children
+}
 
 function App() {
-
-  //const [habitacionSeleccionada, setHabitacionSeleccionada] = useState<Habitacion | null>(null)
-  const [reservas, setReservas] = useState<Reserva[]>([])
-  const [cargado, setCargado] = useState<boolean>(false)
-
-  function agregarReserva(nuevaReserva: Reserva) {
-    setReservas([...reservas, nuevaReserva])
-  }
-
-  function eliminarReserva(id: number) {
-    setReservas(
-      reservas.filter((r) => r.id !== id)
-    )
-
-  }
-
-  useEffect(() => {
-    const datosGuardados = localStorage.getItem("reservas")
-    if (datosGuardados) {
-      setReservas(JSON.parse(datosGuardados))
-    }
-    setCargado(true)
-  }, [])
-
-  useEffect(() => {
-    if (cargado) {
-      localStorage.setItem("reservas", JSON.stringify(reservas))
-    }
-  }, [reservas, cargado])
-
   return (
-
-    <>
-      {/*<CatalogoHabitaciones habitaciones={habitaciones} onSeleccionar={setHabitacionSeleccionada} />
-      {habitacionSeleccionada && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-          <FormularioReserva
-            habitacion={habitacionSeleccionada}
-            onCerrar={() => setHabitacionSeleccionada(null)}
-          />
-        </div>
-      )}*/}
-
+    <AppProvider>
       <BrowserRouter>
         <Navbar />
-        <Routes>
-          <Route path='/' element={<PaginaCatalogo />} />
-          <Route path='/habitacion/:id' element={<PaginaDetalleHabitacion agregarReserva={agregarReserva} />} />
-          <Route path='/mis-reservas' element={<PaginaMisReservas reservas={reservas} eliminarReserva={eliminarReserva} />} />
-        </Routes>
-      </BrowserRouter>
+        <ExigirCambioPassword>
+          <Routes>
+            <Route path='/' element={<PaginaCatalogo />} />
+            <Route path='/habitacion/:id' element={<PaginaDetalleHabitacion />} />
+            <Route path='/mis-reservas' element={<PaginaMisReservas />} />
+            <Route path='/mis-reservas/:idReserva/pedido' element={<PaginaPedido />} />
 
-    </>
+            <Route path='/login' element={<PaginaLogin />} />
+            <Route path='/registro' element={<PaginaRegistro />} />
+            <Route path='/recuperar-password' element={<PaginaRecuperarPassword />} />
+            <Route path='/cambiar-password' element={<RutaProtegida><PaginaCambiarPassword /></RutaProtegida>} />
+
+            <Route path='/admin/habitaciones' element={<RutaProtegida rol="ADMIN"><AdminHabitaciones /></RutaProtegida>} />
+            <Route path='/admin/productos' element={<RutaProtegida rol="ADMIN"><AdminProductos /></RutaProtegida>} />
+            <Route path='/admin/pedidos' element={<RutaProtegida rol="ADMIN"><AdminPedidos /></RutaProtegida>} />
+            <Route path='/admin/usuarios' element={<RutaProtegida rol="ADMIN"><AdminUsuarios /></RutaProtegida>} />
+            <Route path='/admin/reporte' element={<RutaProtegida rol="ADMIN"><ReporteHabitaciones /></RutaProtegida>} />
+          </Routes>
+        </ExigirCambioPassword>
+      </BrowserRouter>
+    </AppProvider>
   )
 }
 

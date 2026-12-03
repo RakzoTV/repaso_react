@@ -4,7 +4,7 @@ import type { Habitacion, Reserva } from "../types/types"
 interface FormularioReservaProps {
     habitacion: Habitacion
     onCerrar: () => void
-    onReservaConfirmada: (reserva: Reserva) => void
+    onReservaConfirmada: (reserva: Omit<Reserva, "idReserva">) => void
 }
 
 function FormularioReserva({ habitacion, onCerrar, onReservaConfirmada }: FormularioReservaProps) {
@@ -45,9 +45,8 @@ function FormularioReserva({ habitacion, onCerrar, onReservaConfirmada }: Formul
 
         setError(null)
         setReservaExitosa(true)
-        const nuevaReserva: Reserva = {
-            id: Date.now(),
-            habitacionId: habitacion.id,
+        const nuevaReserva: Omit<Reserva, "idReserva"> = {
+            idHabitacion: habitacion.idHabitacion,
             nombreHuesped,
             fechaCheckIn,
             fechaCheckOut,
@@ -121,7 +120,7 @@ function FormularioReserva({ habitacion, onCerrar, onReservaConfirmada }: Formul
                 Noches: <span className="font-semibold text-gray-900">{noches}</span>
             </p>
             <p className="text-sm text-gray-600">
-                Precio total: <span className="text-lg font-bold text-gray-900">${precioTotal}</span>
+                Precio total: <span className="text-lg font-bold text-gray-900">Bs. {precioTotal}</span>
             </p>
 
             <button

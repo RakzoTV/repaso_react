@@ -1,23 +1,22 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { habitaciones } from "../data/habitaciones";
+import { useApp } from "../context/useApp";
+import { imagenDe } from "../data/imagenes";
 import FormularioReserva from "../components/FormularioReserva";
 import { useState } from "react";
 import type { Reserva } from "../types/types";
 
-interface PaginaDetalleHabitacionProps {
-    agregarReserva: (nuevaReserva: Reserva) => void
-}
-
-function PaginaDetalleHabitacion({ agregarReserva }: PaginaDetalleHabitacionProps) {
+function PaginaDetalleHabitacion() {
+    const { habitaciones, detalles, agregarReserva } = useApp()
 
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate();
 
-    const habitacion = habitaciones.find((h) => h.id === Number(id))
+    const habitacion = habitaciones.find((h) => h.idHabitacion === Number(id))
+    const detalle = detalles.find((d) => d.idHabitacion === Number(id))
 
     const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false);
 
-    function handleReservaConfirmada(nuevaReserva: Reserva) {
+    function handleReservaConfirmada(nuevaReserva: Omit<Reserva, "idReserva">) {
         agregarReserva(nuevaReserva)
         navigate("/mis-reservas")
     }
@@ -41,7 +40,7 @@ function PaginaDetalleHabitacion({ agregarReserva }: PaginaDetalleHabitacionProp
                 </button>
 
                 <img
-                    src={habitacion.imagenUrl}
+                    src={imagenDe(habitacion)}
                     alt={habitacion.nombre}
                     className="h-64 w-full rounded-xl object-cover"
                 />
@@ -58,10 +57,19 @@ function PaginaDetalleHabitacion({ agregarReserva }: PaginaDetalleHabitacionProp
                 <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
                     <span className="text-sm text-gray-500">Capacidad: {habitacion.capacidad}</span>
                     <span className="text-lg font-bold text-gray-900">
-                        ${habitacion.precioPorNoche}
+                        Bs. {habitacion.precioPorNoche}
                         <span className="text-sm font-normal text-gray-500"> / noche</span>
                     </span>
                 </div>
+
+                {detalle && (
+                    <ul className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+                        <li>Tipo de cama: <span className="font-semibold text-gray-900">{detalle.tipo_cama}</span></li>
+                        <li>Cantidad de camas: <span className="font-semibold text-gray-900">{detalle.cantidad_camas}</span></li>
+                        <li>Vista: <span className="font-semibold text-gray-900">{detalle.vista}</span></li>
+                        <li>Wifi: <span className="font-semibold text-gray-900">{detalle.tiene_wifi ? "Sí" : "No"}</span></li>
+                    </ul>
+                )}
 
                 <button
                     onClick={() => setMostrarFormulario(true)}
