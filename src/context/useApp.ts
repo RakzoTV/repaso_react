@@ -14,7 +14,7 @@ export interface AppContextValue extends Datos {
 
     // auth
     usuarioActual: UsuarioSesion | null
-    login: (email: string, password: string) => Promise<Resultado>
+    login: (email: string, password: string, turnsTileToken: string) => Promise<Resultado>
     logout: () => void
     register: (username: string, email: string, password: string) => Resultado
     changePassword: (passwordActual: string, newPassword: string) => Resultado

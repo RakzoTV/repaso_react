@@ -74,9 +74,9 @@ function AppProvider({ children }: { children: ReactNode }) {
         ...datos,
         usuarioActual,
 
-        async login(email, password) {
+        async login(email, password, turnsTileToken) {
             try {
-                await login(email, password)
+                await login(email, password, turnsTileToken)
                 setUsuarioActual(leerToken())
                 return null
                 
