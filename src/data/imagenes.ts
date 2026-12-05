@@ -4,5 +4,11 @@ import type { Habitacion } from "../types/types"
 
 
 export function imagenDe(habitacion: Habitacion): string {
-    return habitacion.imagen ? `${API_URL}/uploads/${habitacion.imagen}` : hab1
+    const { imagen } = habitacion
+    
+    if(!imagen) return hab1
+
+    if(imagen.startsWith("http")) return imagen
+
+    return `${API_URL}/uploads/${imagen}`
 }
