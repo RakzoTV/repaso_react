@@ -5,13 +5,15 @@ interface CatalogoHabitacionesProps {
     habitaciones: Habitacion[]
 }
 
-function CatalogoHabitaciones({ habitaciones }: CatalogoHabitacionesProps){
+function CatalogoHabitaciones({ habitaciones}: CatalogoHabitacionesProps){
     return(
+        <>
         <div className="flex flex-wrap justify-center gap-6 p-6">
             {habitaciones.map((habitacion) => (
-                <HabitacionCard habitacion={habitacion} key={habitacion.id} />
+                <HabitacionCard habitacion={habitacion} key={habitacion.idHabitacion} />
             ))}
         </div>
+        </>
     )
 }
 
